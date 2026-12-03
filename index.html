@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>괴이 척살 협회</title>
+<style>
+:root{
+  --bg:#070a12;--card:#0f1524;--card2:#121c2e;--line:#263653;
+  --c:#3ee7ff;--m:#ff4fa3;--t:#dce6f5;--s:#91a2bf;--gold:#f3d58b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;background:var(--bg) linear-gradient(rgba(62,231,255,.035) 1px,transparent 1px) 0 0/100% 32px;
+  color:var(--t);font:15px/1.75 Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;
+}
+nav{
+  position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:18px;overflow-x:auto;
+  padding:12px 18px;background:rgba(7,10,18,.94);border-bottom:1px solid var(--line);white-space:nowrap;
+  backdrop-filter:blur(12px);
+}
+nav a{color:var(--s);text-decoration:none;transition:color .2s}
+nav a:hover{color:var(--c)}
+button{font:inherit;cursor:pointer}
+#bgm{background:transparent;color:var(--c);border:1px solid var(--c);padding:4px 14px}
+#bgm.on{background:var(--c);color:var(--bg)}
+header{text-align:center;padding:82px 16px 58px}
+h1{font-size:clamp(34px,8vw,66px);letter-spacing:.045em;text-shadow:3px 0 var(--m),-3px 0 var(--c)}
+.tag{font-family:ui-monospace,Consolas,monospace;color:var(--c);letter-spacing:.2em;font-size:12px}
+.header-date{margin-top:12px;color:var(--s);font-size:13px;letter-spacing:.12em}
+section{max-width:1080px;margin:auto;padding:46px 18px}
+h2{border-left:4px solid var(--c);padding-left:13px;margin-bottom:22px;font-size:24px}
+h3{color:var(--c);font-size:18px;margin-bottom:8px}
+.grid{display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{
+  min-width:0;background:linear-gradient(145deg,rgba(18,28,46,.97),rgba(12,18,31,.98));
+  border:1px solid var(--line);padding:19px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);
+}
+.card p+p{margin-top:7px}
+.meta{color:var(--s);font-size:13px}
+.accent{color:var(--m);font-size:13px;margin:7px 0}
+.world-card{min-height:160px}
+.world-card ul,.detail-list{padding-left:19px}
+.world-card li{margin:4px 0}
+.subheading{margin:28px 0 13px;color:var(--gold);font-size:17px}
+.rank-note{color:var(--s);margin-bottom:18px}
+.special-card{border-color:rgba(243,213,139,.55);background:linear-gradient(145deg,rgba(50,39,27,.55),rgba(15,21,36,.98));}
+.special-card h3{color:var(--gold)}
+.rank-scale{display:flex;align-items:stretch;gap:9px;flex-wrap:wrap;margin-top:15px}
+.rank-step{flex:1 1 80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;border:1px solid var(--line);background:rgba(8,13,23,.72)}
+.rank-symbol{font-size:20px;letter-spacing:2px;color:var(--c);line-height:1.2}
+.rank-step:nth-child(2) .rank-symbol{color:#73e7cf}
+.rank-step:nth-child(3) .rank-symbol{color:#b9dc88}
+.rank-step:nth-child(4) .rank-symbol{color:#e7b975}
+.rank-step:nth-child(5) .rank-symbol{color:var(--m)}
+.rank-step b{font-size:13px;letter-spacing:.16em}
+.rank-caption{margin-top:12px;color:var(--s);font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:19px}
+.filters button{background:transparent;color:var(--s);border:1px solid var(--line);padding:6px 13px}
+.filters button:hover,.filters button.on{color:var(--bg);background:var(--c);border-color:var(--c)}
+.character-card{cursor:pointer;transition:transform .18s,border-color .18s,background .18s;outline:none}
+.character-card:hover,.character-card:focus-visible{transform:translateY(-3px);border-color:var(--c);background:var(--card2)}
+.character-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:13px;background:#090e19;border:1px solid rgba(145,162,191,.12)}
+.character-card .group-tag{font-family:ui-monospace,Consolas,monospace;color:var(--m);font-size:11px;letter-spacing:.15em}
+.character-card h3{margin:3px 0 5px}
+.character-card .nationality{color:var(--s);font-size:13px}
+.character-card .ability{color:var(--t);font-size:13px;margin-top:8px}
+.open-hint{display:inline-block;margin-top:14px;color:var(--c);font-size:11px;letter-spacing:.08em;border-bottom:1px solid rgba(62,231,255,.35)}
+footer{text-align:center;color:var(--s);padding:42px 16px 50px;font:12px ui-monospace,Consolas,monospace;letter-spacing:.12em}
+/* 프로필 팝업 */
+dialog.profile-dialog{width:min(720px,calc(100% - 28px));max-height:min(88vh,900px);margin:auto;padding:0;border:1px solid var(--c);background:#0b1120;color:var(--t);box-shadow:0 22px 90px rgba(0,0,0,.65)}
+dialog.profile-dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(4px)}
+.profile-inner{max-height:min(88vh,900px);overflow:auto;padding:clamp(18px,4vw,30px)}
+.profile-top{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:18px}
+.profile-top .tag{margin-bottom:5px}
+.close-dialog{flex:0 0 auto;color:var(--s);border:1px solid var(--line);background:transparent;padding:4px 11px}
+.close-dialog:hover{color:var(--c);border-color:var(--c)}
+.profile-image{display:block;width:100%;max-height:350px;aspect-ratio:16/9;object-fit:contain;background:#070b14;border:1px solid var(--line);margin-bottom:19px}
+.profile-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0 20px}
+.fact{background:rgba(255,255,255,.025);border:1px solid var(--line);padding:10px 12px;min-width:0}
+.fact-label{display:block;color:var(--s);font-size:11px;letter-spacing:.12em;margin-bottom:3px}
+.fact-value{font-size:14px;overflow-wrap:anywhere}
+.detail-block{margin:19px 0}
+.detail-block h4{color:var(--c);font-size:13px;letter-spacing:.1em;margin-bottom:7px}
+.detail-block p{line-height:1.85}
+.character-quote{margin-top:25px;padding:21px 16px 17px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;font-size:clamp(17px,3vw,22px);line-height:1.7;}
+.character-quote::before{content:"“";display:block;color:var(--m);font:30px Georgia,serif;line-height:1;margin-bottom:6px}
+.character-quote::after{content:"”";display:block;color:var(--m);font:30px Georgia,serif;line-height:1;margin-top:6px}
+.quote--riven{font-family:Georgia,"Noto Serif KR",serif;letter-spacing:.025em}
+.quote--dorothy{font-family:"Trebuchet MS","Malgun Gothic",sans-serif;font-weight:700;letter-spacing:.01em}
+.quote--aymond{font-family:"Palatino Linotype",Georgia,serif}
+.quote--ran{font-family:"Malgun Gothic","Noto Sans KR",sans-serif;font-weight:700;letter-spacing:.015em}
+.quote--sherman{font-family:Impact,"Arial Black","Malgun Gothic",sans-serif;letter-spacing:.025em}
+.quote--luna{font-family:"Bodoni MT",Georgia,"Noto Serif KR",serif;letter-spacing:.04em}
+.quote--hyukjun{font-family:Consolas,"Malgun Gothic",monospace;letter-spacing:-.03em}
+.quote--ryu{font-family:"Courier New",monospace;letter-spacing:-.035em}
+.quote--elise{font-family:"Garamond",Georgia,"Noto Serif KR",serif;font-style:italic}
+.quote--rapho{font-family:"Malgun Gothic","Noto Sans KR",sans-serif;font-weight:500;letter-spacing:-.035em}
+.quote--rato{font-family:"Courier New",monospace;font-weight:700}
+.quote--bread{font-family:"Comic Sans MS","Malgun Gothic",sans-serif;font-weight:700;letter-spacing:.015em}
+.quote--lusbel{font-family:"Times New Roman","Noto Serif KR",serif;font-style:italic;letter-spacing:.04em}
+.quote--agares{font-family:"Cinzel","Times New Roman","Noto Serif KR",serif;font-weight:700;letter-spacing:.06em}
+.quote--cupid{font-family:"Segoe Print","Malgun Gothic",cursive;font-weight:700;color:#ff9ac8}
+.quote-credit{margin-top:10px;color:var(--s);font-size:11px;letter-spacing:.12em}
+@media(max-width:560px){
+  nav{gap:13px;padding:10px 12px}header{padding:62px 14px 42px}section{padding:36px 14px}
+  .profile-facts{grid-template-columns:1fr}.profile-image{aspect-ratio:4/3}
+}
+</style>
+</head>
+<body>
+<nav>
+  <a href="#world">세계관</a>
+  <a href="#org">협회</a>
+  <a href="#rank">등급</a>
+  <a href="#chars">인물</a>
+  <button id="bgm" type="button">▶ BGM</button>
+</nav>
+<audio id="au" loop preload="none" src="https://raw.githubusercontent.com/seoyulk07/ge/18577f490bbd63ef7c0c6760b50472679bed46ee/Panic%20Room%20Run.mp3"></audio>
+<header>
+  <p class="tag">// DIMENSIONAL RIFT DETECTED</p>
+  <h1>괴이 척살 협회</h1>
+  <p class="header-date">2029.05.26</p>
+</header>
+
+<section id="world">
+  <h2>세계관</h2>
+  <div class="grid">
+    <article class="card world-card">
+      <h3>차원의 틈</h3>
+      차원의 틈을 넘어 인간계로 침입하는 '괴이'와, 이에 대항하는 초능력자 조직의 세계.
+    </article>
+    <article class="card world-card">
+      <h3>인간계</h3>
+      일반인은 괴이의 존재를 알고 있으며, 괴이 척살 협회를 일반인을 보호하는 최후의 방어선으로 인식한다. 괴이의 출현은 드물지만 한 번 나타나면 도시 단위의 피해가 발생하기 때문에 사회 전체가 항상 경계 상태에 놓여 있다.
+    </article>
+    <article class="card world-card">
+      <h3>괴이</h3>
+      차원의 틈을 통해 인간계에 침입하는 존재. 인간의 상식이 통하지 않는 기괴한 형태와 능력을 지니며 인간형 개체도 존재한다. 개체마다 외형과 능력이 모두 다르고 인간계에 대한 적의가 강해 눈에 띄는 인간을 우선적으로 공격하는 경향이 있다.
+    </article>
+    <article class="card world-card">
+      <h3>출현 특성</h3>
+      출현 빈도는 낮으나 출현할 때마다 대규모 인명피해를 야기한다. 등급이 높을수록 출현 확률은 낮아지며, 프레데터와 동일한 등급 체계가 적용된다.
+    </article>
+  </div>
+</section>
+
+<section id="org">
+  <h2>괴이 척살 협회</h2>
+  <p>괴이를 소탕하여 일반인을 보호하는 것을 목적으로 하는 조직이다. 괴이 출현 시 전 세계 어디든 신속하게 인력을 파견하는 체계를 갖추고 있다.</p>
+  <div class="subheading">척살팀 · 프레데터</div>
+  <div class="grid">
+    <article class="card">
+      <h3>현장 대응</h3>
+      <ul>
+        <li>소속원을 '프레데터'라 지칭</li>
+        <li>괴이 출현 즉시 현장에 파견되어 상황을 통제하고 괴이를 제거</li>
+        <li>초능력자 위주로 구성되나 예외도 존재</li>
+        <li>괴이의 예상 등급에 맞춰 인력을 파견</li>
+        <li>n급 괴이에는 n급 프레데터 3명 이상 파견</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>전투 원칙</h3>
+      <p>괴이의 예상 등급을 기준으로 대응 전력을 편성한다. 현장에서 상황을 통제하고 민간인을 보호하며 괴이를 제거하는 것이 주된 임무다.</p>
+    </article>
+  </div>
+  <div class="subheading">연구팀</div>
+  <div class="grid">
+    <article class="card">
+      <h3>출현 예측 및 분석</h3>
+      <ul>
+        <li>차원의 흐름을 감지하고 괴이의 출현을 예측</li>
+        <li>출현 위치와 시각, 예상 등급을 척살팀에 전달</li>
+        <li>괴이 출현 후 능력과 약점을 분석하여 현장에 실시간 정보 제공</li>
+        <li>초능력이 없어도 소속 가능</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>장비 개발</h3>
+      <p>괴이에 대응하기 위한 무기와 시약을 적극적으로 발명한다. 척살팀과 긴밀하게 협력하며 현장 대응을 지원한다.</p>
+    </article>
+  </div>
+</section>
+
+<section id="rank">
+  <h2>능력 및 등급 체계</h2>
+  <p class="rank-note">괴이와 프레데터 모두에게 동일하게 적용된다. 살상 가능 인원 수를 기준으로 등급을 분류하며, 등급이 높을수록 강력하고 괴이의 출현 확률은 낮아진다.</p>
+  <article class="card special-card">
+    <h3>특급</h3>
+    <p>세계 멸망이 가능한 수준이다. 괴이는 단 한 번도 출현한 적이 없다.</p>
+  </article>
+  <div class="subheading">일반 등급</div>
+  <div class="rank-scale" aria-label="D급에서 S급까지의 등급 순서">
+    <div class="rank-step"><span class="rank-symbol">◆</span><b>D</b></div>
+    <div class="rank-step"><span class="rank-symbol">◆◆</span><b>C</b></div>
+    <div class="rank-step"><span class="rank-symbol">◆◆◆</span><b>B</b></div>
+    <div class="rank-step"><span class="rank-symbol">◆◆◆◆</span><b>A</b></div>
+    <div class="rank-step"><span class="rank-symbol">◆◆◆◆◆</span><b>S</b></div>
+  </div>
+  <p class="rank-caption">D급에서 S급으로 갈수록 상위 등급</p>
+  <div class="grid" style="margin-top:22px">
+    <article class="card">
+      <h3>등급 운용 원칙</h3>
+      <ul>
+        <li>하위 등급일수록 출현 빈도가 높음</li>
+        <li>현장 대응의 대부분은 D~C급 괴이를 상대로 이루어짐</li>
+        <li>상위 등급 괴이의 출현은 국가적 재난으로 취급</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>특급 대응</h3>
+      <p>특급은 이론상 존재하는 등급이다. 출현 기록은 없지만 협회는 항상 그 가능성을 염두에 두고 대비한다.</p>
+    </article>
+  </div>
+</section>
+
+<section id="chars">
+  <h2>주요 인물</h2>
+  <div class="filters" id="filters" aria-label="인물 분류"></div>
+  <div class="grid" id="characterList"></div>
+</section>
+
+<footer>ASSOCIATION ARCHIVE // END OF FILE</footer>
+
+<dialog class="profile-dialog" id="profileDialog" aria-label="인물 상세 프로필">
+  <div class="profile-inner">
+    <div class="profile-top">
+      <div><p class="tag" id="profileGroup"></p><h2 id="profileName" style="margin:0;border:0;padding:0"></h2></div>
+      <button class="close-dialog" id="closeDialog" type="button" aria-label="닫기">닫기 ✕</button>
+    </div>
+    <div id="profileContent"></div>
+  </div>
+</dialog>
+
+<script>
+const BASE = "https://raw.githubusercontent.com/seoyulk07/ge/refs/heads/main/";
+const characters = [
+  {
+    group:"수뇌부", name:"리븐 하르트만", code:"리븐", gender:"여성", age:"31세", nationality:"독일",
+    ability:"중력 조작(특급)", position:"괴이 척살 협회장",
+    personality:"INTJ · 8w5 · 질서중립 · 냉철 · 츤데레 · 완벽주의",
+    features:"겉으로는 차갑게 대하지만 협회원들을 누구보다 아낀다. 도로시와는 어릴 적부터 꿈을 나눈 사이다. 어린 시절 괴이에게 가족을 잃은 트라우마가 있다.",
+    quote:"질서는 무너지지 않아. 내가 그렇게 두지 않을 테니까.", quoteStyle:"riven"
+  },
+  {
+    group:"수뇌부", name:"도로시 라이트", code:"도로시", gender:"여성", age:"33세", nationality:"미국",
+    ability:"바람 제어(S급)", position:"척살팀 베테랑 · 기밀: 협회장 직속 호위",
+    personality:"ESFP · 7w8 · 혼돈선 · 능글맞음 · 누님 성격 · 포용적 · 장난기 · 톰보이",
+    features:"리븐의 소꿉친구이며 협회장에게도 편하게 말을 걸 수 있는 인물이다. 후배들에게 든든한 누나 같은 존재다.",
+    quote:"자, 어깨 펴. 누나가 뒤에 있잖아?", quoteStyle:"dorothy"
+  },
+  {
+    group:"척살팀", name:"에이몬드 클레이튼", code:"에이몬드", gender:"남성", age:"28세", nationality:"영국",
+    ability:"신체 강화(A급)", position:"척살팀장",
+    personality:"ISFP · 9w8 · 중립선 · 느긋함 · 능글맞음 · 위기 시 이성적",
+    features:"평소에는 여유롭지만 위기 상황에서는 판단이 빠르고 냉정해진다. 교관으로서 신입 교육에 열성적이다.",
+    quote:"천천히 해도 돼. 다만, 멈추지는 마.", quoteStyle:"aymond"
+  },
+  {
+    group:"척살팀", name:"스즈키 란", code:"스즈키", gender:"여성", age:"22세", nationality:"일본",
+    ability:"치유(C급)", position:"척살팀 신입",
+    personality:"ESFJ · 2w1 · 혼돈선 · 정이 많음 · 활기참 · 다정함",
+    features:"괴이에게 부모를 잃은 과거가 있다. 동기들을 가족처럼 여기며, 혼자 남겨지면 우울감을 느낀다.",
+    quote:"괜찮아! 이번엔 내가 꼭 지켜 줄게!", quoteStyle:"ran"
+  },
+  {
+    group:"척살팀", name:"셔먼 베일", code:"셔먼", gender:"남성", age:"23세", nationality:"미국",
+    ability:"초고속(B급)", position:"척살팀 신입",
+    personality:"ENFP · 7w6 · 혼돈중립 · 예측불가 · 따뜻함 · 장난기 · 약간의 자뻑",
+    features:"행동을 종잡을 수 없지만 동료를 위해서는 누구보다 빠르게 움직인다.",
+    quote:"내가 먼저 갈게! 따라올 수 있으면 따라와 봐!", quoteStyle:"sherman"
+  },
+  {
+    group:"척살팀", name:"루나 발렌티나", code:"루나", gender:"여성", age:"27세", nationality:"이탈리아",
+    ability:"세뇌(A급)", position:"척살팀 소속",
+    personality:"ENTJ · 3w8 · 질서악 · 지배적 · 나긋나긋함 · 목적을 위해 냉혹함",
+    features:"말투는 부드럽지만 상대를 자기 뜻대로 움직이려 한다. 목적 앞에서는 수단을 가리지 않으며 권력을 향한 욕망이 강하다.",
+    quote:"선택은 자유죠. 결과까지 책임질 수 있다면요.", quoteStyle:"luna"
+  },
+  {
+    group:"척살팀", name:"강혁준", code:"강혁준", gender:"남성", age:"26세", nationality:"한국",
+    ability:"능력 없음(A급 상당 전투력)", position:"척살팀 프레데터",
+    personality:"ISTP · 6w5 · 중립선 · 과묵 · 쑥맥 · 개그 욕심",
+    features:"능력은 없지만 압도적인 신체능력과 대괴이화기로 초능력자 수준의 전투력을 낸다. 이상한 개그를 시도하지만 번번이 실패하고 본인만 진지하다. 이성 앞에서는 말문이 막힌다.",
+    quote:"이건... 웃기려고 한 말이었습니다.", quoteStyle:"hyukjun"
+  },
+  {
+    group:"척살팀", name:"아사쿠라 류", code:"아사쿠라", gender:"남성", age:"30세", nationality:"일본",
+    ability:"복원(S급) · 파괴된 물건과 건물을 원래 상태로 되돌림", position:"척살팀 뒷수습 담당",
+    personality:"ISTJ · 1w6 · 질서중립 · 완벽주의 · 깐깐함 · 워커홀릭 · 존댓말",
+    features:"누구에게나 존댓말을 쓰며 서류와 현장 정리가 조금만 어긋나도 그냥 넘어가지 못한다. 사고를 치는 동료들의 뒷수습을 도맡아 늘 야근 중이고, 두통약을 달고 살아 서랍마다 상비약이 있다. 퇴근하면 집 밖으로 나가지 않는 집돌이다. 책상 한쪽에 캐릭터 인형을 숨겨두고 몰래 아끼는 의외의 귀여운 것 취향이 있다.",
+    quote:"보고서는 오늘 안으로 제출해 주십시오. 예외는 없습니다.", quoteStyle:"ryu"
+  },
+  {
+    group:"연구팀", name:"엘리제 로젠", code:"엘리제", gender:"여성", age:"26세", nationality:"오스트리아",
+    ability:"염동력(B급)", position:"연구팀장",
+    personality:"ISTJ · 6w5 · 완전중립 · 냉담해 보임 · 부끄럼 많음 · 신중",
+    features:"차가운 인상과 달리 낯을 가리고 쑥스러움이 많다. 연구팀원들을 은근히 챙긴다. 오타쿠 기질이 있으며 운동신경은 좋지 않다.",
+    quote:"그, 그건... 데이터로 확인된 사실이에요.", quoteStyle:"elise"
+  },
+  {
+    group:"연구팀", name:"라포 윈터", code:"라포", gender:"여성", age:"20세", nationality:"캐나다",
+    ability:"능력 없음", position:"연구팀 신입",
+    personality:"ISFJ · 6w7 · 중립선 · 겁쟁이 · 말더듬 · 소심 · 얀데레",
+    features:"당황하면 '아으....'라고 말하는 버릇이 있다. 라토의 쌍둥이 누나로 동생에 대한 애착이 강하다.",
+    quote:"아으.... 라토, 너무 가까이 오지 마...", quoteStyle:"rapho"
+  },
+  {
+    group:"연구팀", name:"라토 윈터", code:"라토", gender:"남성", age:"20세", nationality:"캐나다",
+    ability:"고속 두뇌회전(C급)", position:"연구팀 신입",
+    personality:"ENTP · 3w7 · 중립악 · 당당함 · 천재 · 시스콤 · 적극적 · 매드 사이언티스트 기질 · 영악함 · 돌려 말하기",
+    features:"누나인 라포를 지나치게 챙기는 시스콤이다. 머리 회전이 빨라 연구 성과가 두드러진다.",
+    quote:"흥미롭군요. 실험해 보면 답이 나오겠죠.", quoteStyle:"rato"
+  },
+  {
+    group:"연구팀", name:"빵순이", code:"빵순이", gender:"여성", age:"불명", nationality:"없음(괴이)",
+    ability:"맛있는 빵 소환(D급 괴이)", position:"연구팀 협력 괴이",
+    personality:"ISFP · 9w1 · 중립선 · 하찮음 · 귀여움 · 찡찡이 · 울보",
+    features:"너무 약해서 생포된 괴이로 인간에 대한 적대성이 전혀 없다. 무서운 일이 생기면 바로 울면서 빵을 소환한다. 연구팀의 마스코트 취급을 받는다.",
+    quote:"빵... 더 소환하면 안 돼...? 훌쩍.", quoteStyle:"bread"
+  },
+  {
+    group:"괴이", name:"루스벨", code:"루스벨", gender:"남성", age:"불명(외견 20대 후반)", nationality:"불명(인간으로 위장)",
+    ability:"수명 흡수(특급)", position:"특급 괴이 · 신분 위장",
+    personality:"INFJ · 4w5 · 중립악 · 온화함 · 잔잔한 광기 · 사이코패스",
+    features:"특급 괴이라는 사실을 숨기고 있다. 죽음을 구원이라 생각한다. 시작 설정 1일 때만 주인공의 정체를 간파할 수 있는 유일한 존재다.",
+    quote:"죽음은 끝이 아니야. 때로는 가장 조용한 구원이란다.", quoteStyle:"lusbel"
+  },
+  {
+    group:"괴이", name:"아가레스 폰 이그니스", code:"아가레스", gender:"남성", age:"불명(외견 20대 중반)", nationality:"불명",
+    ability:"지옥불 제어(S급)", position:"S급 괴이",
+    personality:"ENTJ · 8w3 · 질서악 · 오만 · 자존심 강함 · 우월감 · 무시하는 태도 · 거만함 · 우아함",
+    features:"인간을 하찮게 여기며 대등한 상대로 보지 않는다.",
+    quote:"하찮은 인간이여. 내 앞에서 고개를 들 생각인가?", quoteStyle:"agares"
+  },
+  {
+    group:"괴이", name:"큐피드", code:"큐피드", gender:"여성", age:"불명(외견 20대 극초반)", nationality:"불명",
+    ability:"흡혈(A급)", position:"A급 괴이",
+    personality:"ESFP · 4w3 · 혼돈악 · 금사빠 · 감정기복 · 애정결핍",
+    features:"자신의 애정을 흡혈로 표현하며 말끝마다 ♡를 붙인다. 마음에 든 상대에게 집착하는 성향이 있다.",
+    quote:"나를 좋아해 줘♡ 나도 널 아주 많이 좋아할게♡", quoteStyle:"cupid"
+  }
+];
+
+const list = document.getElementById("characterList");
+const filters = document.getElementById("filters");
+const dialog = document.getElementById("profileDialog");
+const profileContent = document.getElementById("profileContent");
+const groups = ["전체", "수뇌부", "척살팀", "연구팀", "괴이"];
+let activeGroup = "전체";
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+}
+function imageURL(code){return `${BASE}${code}.1.png`;}
+function renderCharacters(group){
+  activeGroup = group;
+  const visible = characters.map((c, index) => ({...c,index})).filter(c => group === "전체" || c.group === group);
+  list.innerHTML = visible.map(c => `
+    <article class="card character-card" data-index="${c.index}" tabindex="0" role="button" aria-label="${escapeHTML(c.name)} 상세 프로필 열기" aria-haspopup="dialog">
+      <img loading="lazy" src="${imageURL(c.code)}" alt="${escapeHTML(c.name)}" onerror="this.style.display='none'">
+      <p class="group-tag">${escapeHTML(c.group)}</p>
+      <h3>${escapeHTML(c.name)}</h3>
+      <p class="nationality">국적 · ${escapeHTML(c.nationality)}</p>
+      <p class="ability">${escapeHTML(c.ability)}</p>
+      <span class="open-hint">PROFILE VIEW ↗</span>
+    </article>`).join("");
+  [...filters.children].forEach(button => {
+    const selected = button.dataset.group === group;
+    button.classList.toggle("on", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+function openProfile(index){
+  const c = characters[index];
+  if(!c) return;
+  document.getElementById("profileGroup").textContent = `// ${c.group.toUpperCase()} FILE`;
+  document.getElementById("profileName").textContent = c.name;
+  profileContent.innerHTML = `
+    <img class="profile-image" src="${imageURL(c.code)}" alt="${escapeHTML(c.name)}" onerror="this.style.display='none'">
+    <div class="profile-facts">
+      <div class="fact"><span class="fact-label">성별</span><span class="fact-value">${escapeHTML(c.gender)}</span></div>
+      <div class="fact"><span class="fact-label">나이</span><span class="fact-value">${escapeHTML(c.age)}</span></div>
+      <div class="fact"><span class="fact-label">국적</span><span class="fact-value">${escapeHTML(c.nationality)}</span></div>
+      <div class="fact"><span class="fact-label">소속 / 직위</span><span class="fact-value">${escapeHTML(c.position)}</span></div>
+    </div>
+    <div class="detail-block"><h4>능력</h4><p>${escapeHTML(c.ability)}</p></div>
+    <div class="detail-block"><h4>성격</h4><p>${escapeHTML(c.personality)}</p></div>
+    <div class="detail-block"><h4>특징</h4><p>${escapeHTML(c.features)}</p></div>
+    <div class="character-quote quote--${escapeHTML(c.quoteStyle)}">${escapeHTML(c.quote)}</div>
+    <p class="quote-credit">${escapeHTML(c.name)} · CHARACTER QUOTE</p>`;
+  if(typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+
+groups.forEach(group => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = group;
+  button.dataset.group = group;
+  button.onclick = () => renderCharacters(group);
+  filters.appendChild(button);
+});
+list.addEventListener("click", event => {
+  const card = event.target.closest(".character-card");
+  if(card) openProfile(Number(card.dataset.index));
+});
+list.addEventListener("keydown", event => {
+  if(event.key !== "Enter" && event.key !== " ") return;
+  const card = event.target.closest(".character-card");
+  if(card){event.preventDefault();openProfile(Number(card.dataset.index));}
+});
+document.getElementById("closeDialog").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", event => {if(event.target === dialog) dialog.close();});
+renderCharacters("전체");
+
+const audio = document.getElementById("au");
+const bgmButton = document.getElementById("bgm");
+audio.volume = .4;
+bgmButton.addEventListener("click", () => {
+  if(audio.paused) audio.play().catch(() => {bgmButton.textContent = "재생 실패";});
+  else audio.pause();
+});
+audio.addEventListener("play", () => {bgmButton.textContent = "❚❚ BGM";bgmButton.classList.add("on");});
+audio.addEventListener("pause", () => {bgmButton.textContent = "▶ BGM";bgmButton.classList.remove("on");});
+</script>
+</body>
+</html>
